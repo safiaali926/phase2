@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
-import { LoginForm } from '@/components/Auth/LoginForm';
+import LoginForm from '@/components/Auth/LoginForm';
 import { Spinner } from '@/components/ui/Spinner';
 
 const LoginPage = () => {
