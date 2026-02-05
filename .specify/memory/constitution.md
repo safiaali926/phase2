@@ -1,55 +1,42 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Project Constitution: Todo Full-Stack Web Application (Phase II – Hackathon)
 
 ## Core Principles
+- **Accuracy**: All features must strictly follow Phase II specifications.
+- **Modularity**: Agents and skills are separated, reusable, and clearly defined.
+- **Security**: Authentication and authorization enforced via JWT + Better Auth.
+- **Usability**: Frontend must be responsive, intuitive, and accessible.
+- **Scalability**: Backend and database must support multiple users and concurrent operations.
+- **Reproducibility**: All steps documented; deployments repeatable via environment variables and monorepo setup.
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+## Key Standards
+- All REST API endpoints must follow FastAPI + Pydantic conventions.
+- All frontend components follow Next.js + Tailwind CSS + TypeScript standards.
+- Each agent operates through clearly defined skills.
+- JWT token verification must be implemented on backend for all user-specific endpoints.
+- Database: Neon PostgreSQL accessed via SQLModel, with indexes for performance.
+- Monorepo structure using Spec-Kit Plus; CLAUDE.md files for frontend, backend, and root context.
+- All specs and implementation artifacts are traceable to agent and skill definitions.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+## Constraints
+- Format: Markdown specifications and operational agent files (.claude/agents/)
+- API endpoints strictly as per design: GET, POST, PUT, DELETE, PATCH for tasks.
+- Authentication required for all user endpoints.
+- Frontend: Next.js App Router, server/client components as per spec.
+- Backend: FastAPI, SQLModel, Neon DB; environment-based configuration.
+- Timeline: Complete within Hackathon Phase II duration.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
-
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
-
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
-
-### [PRINCIPLE_6_NAME]
-
-
-[PRINCIPLE__DESCRIPTION]
-
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
-
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
-
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
-
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+## Success Criteria
+- All 5 basic CRUD features implemented as web app.
+- User authentication integrated, JWT-secured, user isolation enforced.
+- Agents and skills fully defined and operational.
+- Monorepo structure functional; frontend and backend fully connected.
+- System passes functional, security, and performance validation tests.
+- Documentation complete: CLAUDE.md, specs/overview.md, specs/features/*, specs/api/*, specs/database/*, specs/ui/*
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
+- This constitution governs all development activities for the Todo Full-Stack Web Application.
+- All code, documentation, and processes must align with these principles.
+- Any deviations from these principles must be documented and approved.
+- Regular reviews will ensure continued compliance with these standards.
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
-
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-01-21 | **Last Amended**: 2026-01-21
