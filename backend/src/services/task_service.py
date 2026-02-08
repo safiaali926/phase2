@@ -80,7 +80,7 @@ def update_task(task_id: str, user_id: str, task_update: TaskUpdate, session: Se
         return None
 
     # Update the task with the provided data
-    update_data = task_update.dict(exclude_unset=True)
+    update_data = task_update.model_dump(exclude_unset=True)
     for field, value in update_data.items():
         setattr(task, field, value)
 

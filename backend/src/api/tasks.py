@@ -4,14 +4,14 @@ from typing import List
 from ..database import get_session
 from ..models.task import Task, TaskCreate, TaskUpdate, TaskPublic
 from ..middleware.auth_middleware import get_current_user
-from ..models.user import UserPublic
+from ..models.user import UserPublic, UserAuth
 from ..services.task_service import create_task, get_tasks_for_user, get_task_by_id, update_task, delete_task
 
 router = APIRouter(prefix="/tasks", tags=["tasks"])
 
 @router.get("", response_model=List[TaskPublic])
 def get_tasks(
-    current_user: UserPublic = Depends(get_current_user),
+    current_user: UserAuth = Depends(get_current_user),
     session: Session = Depends(get_session)
 ):
     """
@@ -24,14 +24,16 @@ def get_tasks(
 @router.post("", response_model=TaskPublic)
 def create_new_task(
     task_data: TaskCreate,
-    current_user: UserPublic = Depends(get_current_user),
+    current_user: UserAuth = Depends(get_current_user),
     session: Session = Depends(get_session)
 ):
     """
     Create a new task for authenticated user.
     """
-    # Add the user_id to associate the task with the current user
-    task_to_create = TaskCreate(**task_data.dict(), user_id=current_user.id)
+    # Create task data dict and ensure user_id is set correctly
+    task_data_dict = task_data.model_dump()
+    task_data_dict['user_id'] = current_user.id
+    task_to_create = TaskCreate(**task_data_dict)
 
     task = create_task(task_to_create, session)
     return task
@@ -40,7 +42,7 @@ def create_new_task(
 @router.get("/{task_id}", response_model=TaskPublic)
 def get_single_task(
     task_id: str,
-    current_user: UserPublic = Depends(get_current_user),
+    current_user: UserAuth = Depends(get_current_user),
     session: Session = Depends(get_session)
 ):
     """
@@ -58,7 +60,7 @@ def get_single_task(
 def update_existing_task(
     task_id: str,
     task_data: TaskUpdate,
-    current_user: UserPublic = Depends(get_current_user),
+    current_user: UserAuth = Depends(get_current_user),
     session: Session = Depends(get_session)
 ):
     """
@@ -75,7 +77,7 @@ def update_existing_task(
 @router.delete("/{task_id}")
 def delete_specific_task(
     task_id: str,
-    current_user: UserPublic = Depends(get_current_user),
+    current_user: UserAuth = Depends(get_current_user),
     session: Session = Depends(get_session)
 ):
     """

@@ -21,8 +21,14 @@ const SignupPage = () => {
   };
 
   // If already authenticated, redirect to tasks page
+  React.useEffect(() => {
+    if (user) {
+      router.push('/tasks');
+    }
+  }, [user, router]);
+
+  // If already authenticated, return null to avoid rendering
   if (user) {
-    router.push('/tasks');
     return null;
   }
 

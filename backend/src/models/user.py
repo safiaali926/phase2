@@ -1,4 +1,8 @@
-from sqlmodel import SQLModel, Field
+from sqlmodel import SQLModel, Field, Relationship
+from typing import TYPE_CHECKING, List
+
+if TYPE_CHECKING:
+    from .task import Task
 from datetime import datetime
 from typing import Optional
 import uuid
@@ -18,6 +22,9 @@ class User(UserBase, table=True):
     updated_at: datetime = Field(default_factory=datetime.utcnow)
     is_verified: bool = Field(default=False)
 
+    # Relationship to tasks
+    tasks: List["Task"] = Relationship(back_populates="user")
+
     # Update the updated_at field before each update
     def __setattr__(self, name, value):
         if name == 'updated_at':
@@ -31,6 +38,11 @@ class UserPublic(UserBase):
     id: str
     created_at: datetime
     updated_at: datetime
+    is_verified: bool
+
+class UserAuth(UserBase):
+    """Simplified user model for authentication purposes"""
+    id: str
     is_verified: bool
 
 class UserLogin(SQLModel):

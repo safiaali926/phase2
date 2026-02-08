@@ -12,7 +12,7 @@ import {
 import { TaskFormData } from '@/types/task';
 
 // Base API URL from environment variable
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api';
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8080/api';
 
 // Create axios instance with default configuration
 const api: AxiosInstance = axios.create({
@@ -240,7 +240,7 @@ export const authApi = {
 const mapBackendTaskToFrontend = (backendTask: any): Task => {
   // Calculate completedAt based on the status and updated_at
   let completedAt: Date | null = null;
-  if (backendTask.completed && backendTask.updated_at) {
+  if (backendTask.status === 'completed' && backendTask.updated_at) {
     completedAt = new Date(backendTask.updated_at);
   }
 
@@ -248,13 +248,13 @@ const mapBackendTaskToFrontend = (backendTask: any): Task => {
     id: backendTask.id.toString(), // Convert to string
     title: backendTask.title,
     description: backendTask.description || "",
-    status: backendTask.completed ? 'completed' : 'active', // Map boolean to status
-    priority: 'medium', // Default priority since backend doesn't have this field
-    dueDate: null, // Backend doesn't have due_date field
+    status: backendTask.status || 'active', // Direct mapping of status string
+    priority: backendTask.priority || 'medium', // Assuming backend has priority
+    dueDate: backendTask.due_date ? new Date(backendTask.due_date) : null, // Map due_date field
     completedAt: completedAt, // Set completedAt if completed
     createdAt: new Date(backendTask.created_at), // Map snake_case to camelCase
     updatedAt: new Date(backendTask.updated_at), // Map snake_case to camelCase
-    userId: backendTask.owner_id.toString(), // Convert to string
+    userId: backendTask.user_id ? backendTask.user_id.toString() : "", // Map user_id field
   };
 };
 
@@ -271,7 +271,15 @@ const mapFrontendTaskToBackend = (frontendTask: Partial<TaskFormData>): any => {
   }
 
   if ('status' in frontendTask && frontendTask.status !== undefined) {
-    result.completed = frontendTask.status === 'completed'; // Map status to completed boolean
+    result.status = frontendTask.status; // Direct mapping of status string
+  }
+
+  if ('priority' in frontendTask && frontendTask.priority !== undefined) {
+    result.priority = frontendTask.priority; // Include priority if provided
+  }
+
+  if ('dueDate' in frontendTask && frontendTask.dueDate !== undefined) {
+    result.due_date = frontendTask.dueDate; // Map to snake_case field
   }
 
   return result;
@@ -281,25 +289,19 @@ const mapFrontendTaskToBackend = (frontendTask: Partial<TaskFormData>): any => {
 export const taskApi = {
   getTasks: async (filters?: TaskFilters): Promise<ApiResponse<{ tasks: Task[]; pagination: PaginationMetadata }>> => {
     try {
-      const params = new URLSearchParams();
+      // The backend doesn't support filtering parameters yet, so we just fetch all tasks
+      // Filters will be handled on the frontend for now
+      const response: AxiosResponse<any> = await api.get('/tasks');
 
-      if (filters?.page) params.append('page', filters.page.toString());
-      if (filters?.limit) params.append('limit', filters.limit.toString());
-      if (filters?.status) params.append('status', filters.status);
-      if (filters?.priority) params.append('priority', filters.priority);
-      if (filters?.sortBy) params.append('sortBy', filters.sortBy);
-      if (filters?.order) params.append('order', filters.order.toUpperCase());
-
-      const response: AxiosResponse<any> = await api.get('/tasks', { params });
-
+      // The backend returns an array of tasks directly, not wrapped in a success/data structure
       // Transform the response to match frontend expectations
-      if (response.data.success && response.data.data && Array.isArray(response.data.data.tasks)) {
-        const mappedTasks = response.data.data.tasks.map(mapBackendTaskToFrontend);
+      if (Array.isArray(response.data)) {
+        const mappedTasks = response.data.map(mapBackendTaskToFrontend);
         return {
-          ...response.data,
+          success: true,
           data: {
             tasks: mappedTasks,
-            pagination: response.data.data.pagination || null
+            pagination: null // Backend doesn't provide pagination yet
           }
         };
       }
@@ -354,7 +356,7 @@ export const taskApi = {
   createTask: async (taskData: TaskFormData, userId: string): Promise<ApiResponse<Task>> => {
     try {
       const backendTaskData = mapFrontendTaskToBackend(taskData);
-      const response: AxiosResponse<any> = await api.post(`/${userId}/tasks`, backendTaskData);
+      const response: AxiosResponse<any> = await api.post('/tasks', backendTaskData);
 
       // Transform the response to match frontend expectations
       if (response.data.success && response.data) {

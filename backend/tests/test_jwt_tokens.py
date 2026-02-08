@@ -7,11 +7,11 @@ import sys
 import os
 
 # Add the backend/src to the path so we can import our modules
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
-from main import app  # Adjusted import path
-from database import get_session
-from models.user import User
+from backend.src.main import app
+from backend.src.database import get_session
+from backend.src.models.user import User
 
 # Create test database engine
 @pytest.fixture(name="engine")
@@ -27,8 +27,8 @@ def fixture_engine():
 @pytest.fixture(name="session")
 def fixture_session(engine):
     # Create tables
-    from models.user import User  # Import here to ensure tables are created
-    from models.task import Task
+    from backend.src.models.user import User  # Import here to ensure tables are created
+    from backend.src.models.task import Task
 
     from sqlmodel import SQLModel
     SQLModel.metadata.create_all(bind=engine)

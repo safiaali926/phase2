@@ -2,11 +2,12 @@ from fastapi import APIRouter, HTTPException, Depends
 from pydantic import BaseModel
 from typing import Optional
 from datetime import timedelta
+from sqlmodel import Session
 from ..database import get_session
-from ..models.user import UserPublic, UserLogin
+from ..models.user import UserPublic, UserLogin, UserCreate
 from ..utils.jwt_handler import create_access_token
 from ..services.auth import register_user as register_user_service, authenticate_user
-from ..models.user import UserCreate, UserRegisterRequest
+from ..middleware.auth_middleware import get_current_user
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -17,6 +18,11 @@ class UserResponse(BaseModel):
 
 class ErrorResponse(BaseModel):
     error: str
+
+class UserRegisterRequest(BaseModel):
+    email: str
+    password: str
+    name: Optional[str] = None
 
 class LogoutResponse(BaseModel):
     success: bool
@@ -29,7 +35,7 @@ def register_endpoint(user_data: UserRegisterRequest, session: Session = Depends
     """
     try:
         # Use the service function to register the user
-        user_create = UserCreate(**user_data.dict())
+        user_create = UserCreate(**user_data.model_dump())
         db_user = register_user_service(user_create, session)
 
         # Create access token

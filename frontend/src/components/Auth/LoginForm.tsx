@@ -21,7 +21,7 @@ interface LoginFormProps {
   error?: string | null;
 }
 
-export const LoginForm: React.FC<LoginFormProps> = ({ onSubmit, loading, error }) => {
+const LoginForm: React.FC<LoginFormProps> = ({ onSubmit, loading, error }) => {
   const {
     register,
     handleSubmit,
@@ -87,4 +87,4 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSubmit, loading, error }
       </div>
     </form>
   );
-};
+};export default LoginForm;
